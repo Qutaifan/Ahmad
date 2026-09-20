@@ -73,7 +73,46 @@ scanner may escalate. Wrong: daily klines backfill the same history in ~45s
   dry-run cycle. `tests/conftest.py` now isolates cwd, fails the suite if
   production state is touched, and strips credentials from the test env.
 
-### 0.6 Verification standard used
+### 0.6 GATE 3 PASSED — and found the largest cost in the system
+
+Testnet run: **9/9**. Signing, market fills, base-asset fee arithmetic, OCO
+placement, exit, and crash-recovery between buy and OCO all verified against a
+live matching engine.
+
+It also exposed a cost that every previous calculation had missed entirely.
+
+**stepSize dust.** Binance floors `executedQty` to `stepSize`; the base-asset
+fee is then deducted; we must floor *again* to sell. When a position spans few
+steps, the second floor discards **a whole step**:
+
+| Symbol | Steps at 6.9 USDT | Lost as dust |
+|---|---|---|
+| ZECUSDT | 4 | **25%** |
+| BTCUSDT / BNBUSDT | 8 | **12.5–17.6%** (measured on Testnet) |
+| median of 126 eligible pairs | — | **0.388% ≈ 2× the round-trip fee** |
+
+31% of the eligible universe lost >1% per trade to this. It is not a rounding
+nicety; on small positions it is the dominant cost, larger than fees and spread
+combined, and it silently invalidated the earlier break-even table (§0.1).
+
+**Fix:** `scanner.min_qty_steps: 1000` caps dust near 0.1%, below the fee. The
+tradable universe drops **126 → 27 pairs**, and BTC, BNB and ZEC are now
+excluded — a real and deliberate cost of correctness.
+
+**Two harness defects found by the same run:**
+- The arithmetic assertion used a one-step tolerance and passed a genuinely
+  wrong value by sitting exactly on the boundary. It now asserts the exact
+  invariant (sellable is the largest step multiple ≤ executed − fee) and
+  *reports* measured dust instead of hiding it.
+- `--symbol` bypassed the scanner, so the proof ran on a symbol the live system
+  would refuse. It now selects a scanner-accepted symbol.
+
+**Documented limitation:** after the dust filter, **zero Testnet symbols
+qualify** — Testnet lists only 8 eligible USDT pairs, all coarse-stepped. Gate 3
+therefore proves *plumbing* (step-size agnostic), not the dust filter, which is
+covered by unit tests against live `exchangeInfo`.
+
+### 0.7 Verification standard used
 
 The kernel's test suite was itself tested by **mutation testing**: 24 deliberate
 rail-disabling mutations, all 24 caught (plus the two journal/price mutants
