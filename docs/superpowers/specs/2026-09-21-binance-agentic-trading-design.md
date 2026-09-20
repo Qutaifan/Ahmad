@@ -1,9 +1,87 @@
 # Binance Agentic Trading — Design Spec
 
 - **Date:** 2026-09-21
-- **Status:** Awaiting user review
+- **Status:** Implemented through Phase 4. **AMENDED — see §0.**
 - **Path:** architectural (new subsystem, live funds, autonomous decisions)
 - **Author:** Hermes Prime, with Ahmad
+
+---
+
+## 0. AMENDMENT — what implementation proved wrong
+
+Written after Phases 0–4. The original spec's §1 framing survives; its core
+architectural bet does not. Recorded here rather than quietly edited, because
+the reasoning matters more than the conclusion.
+
+### 0.1 The LLM-per-trade architecture is economically dead at 7 USDT
+
+Measured, not assumed:
+
+| Quantity | Value |
+|---|---|
+| Net profit of a *winning* trade (6.9 USDT, tp 3%, sl 1.5%, 0.2% round trip) | **+0.04 to +0.08 USDT** |
+| Cost of ONE LLM escalation (~3k-token brief + verdict) | **$0.03 – $0.15** |
+| Escalation rate observed across 125 live eligible pairs | **every cycle, at every threshold tested (0.60 → 0.95)** |
+| Resulting inference cost | **~$0.72/day = 10.3% of the entire account, daily** |
+
+Even **one** escalation per day is a 13%/month drag. A single winning trade
+funds at most 1–3 escalations. Across ~125 liquid pairs something is *always*
+moving, so a cross-sectional score threshold can never be quiet — the funnel's
+"most cycles cost $0" premise (§1) is false as designed.
+
+**Resolution:** `decision.mode` now defaults to **`rules`** — deterministic
+entry at zero marginal cost. `llm_veto` and `llm_pick` remain implemented and
+budget-capped (`max_escalations_per_day`), and become defensible only with
+materially more capital. This is the Gate 4 fallback the plan pre-authorised,
+reached at Gate 3 because the numbers arrived earlier than expected.
+
+**What this means plainly:** Ahmad asked for an LLM that reasons over market
+and news context each cycle. At 7 USDT that specific thing cannot pay for
+itself. It is built and available; it is off by default, and the config says
+why.
+
+### 0.2 Scoring bug: a falling knife ranked #1
+
+The original §3 ranking scored range position as `abs(pos - 0.5)` — "extremes
+are interesting". Against live data the top-ranked candidate was **GUSDT at
+−30.8%, pinned to the bottom of its 24h range**, scoring 0.987 of 1.0.
+
+For a **long-only spot** account that is exactly backwards: a breakout and a
+crash are opposites, not symmetric extremes. Ranking is now upper-range-only,
+with a hard falling-knife guard (`max_negative_change_pct: -8.0`).
+
+### 0.3 The FLOOR rail is defense-in-depth, not the active guard
+
+`FLOOR` (5.2 equity) is shadowed by the equity breaker (5.5) and by
+`min_order_notional` (5.5). In normal configuration it can never fire. That
+layering is correct — halt early, above the brick point — but it was not
+*intended*, and it is now documented and tested with a relaxed breaker.
+
+### 0.4 Cold start is not 7 days
+
+The plan claimed self-relative baselines need 7 days of live cycles before the
+scanner may escalate. Wrong: daily klines backfill the same history in ~45s
+(`backfill.py`). No calendar wait exists.
+
+### 0.5 Two real bugs found by testing, both safety-relevant
+
+- **`consecutive_losses()` ordered only by `closed_ts`.** Trades closing inside
+  the same clock tick tie, SQLite returns them arbitrarily, and the streak was
+  miscounted — the 3-loss breaker could fire late or never. Fixed with a rowid
+  tie-break; pinned by regression test.
+- **A unit test's `HALTED` file leaked into the repo root** and halted a real
+  dry-run cycle. `tests/conftest.py` now isolates cwd, fails the suite if
+  production state is touched, and strips credentials from the test env.
+
+### 0.6 Verification standard used
+
+The kernel's test suite was itself tested by **mutation testing**: 24 deliberate
+rail-disabling mutations, all 24 caught (plus the two journal/price mutants
+above). A suite written by the same author as the code proves nothing until it
+demonstrably fails when the code breaks.
+
+**Current state:** 159 tests passing; full pipeline verified end-to-end against
+live Binance market data with no credentials and no orders placed.
 
 ---
 
