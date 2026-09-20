@@ -264,3 +264,12 @@ notebooklm-build/
 agent-test/
 Agent/
 .github/
+
+# --- 7. Whitelist: design specs ----------------------------
+# Markdown only, and only under docs/superpowers/specs/.
+# Placed last deliberately (last rule wins) so the deny-all in
+# section 1 does not re-swallow the directory chain.
+!docs/
+!docs/superpowers/
+!docs/superpowers/specs/
+!docs/superpowers/specs/*.md
