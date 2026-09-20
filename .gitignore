@@ -161,10 +161,13 @@ usb_driver/
 source/
 
 # Shell-glob accidents (literal junk filenames in this profile)
+# NOTE: braces MUST be escaped as [{] / [}] — a bare `{const` is an
+# invalid glob that makes ripgrep fail for the WHOLE profile, which
+# breaks every content search run from this directory.
 !n!
 -1)
 t)
-{const
+[{]const
 d.children.length
 
 # --- 3. Whitelist: agent continuity files ------------------
