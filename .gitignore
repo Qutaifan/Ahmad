@@ -1,0 +1,266 @@
+# ============================================================
+# Ahmad user-profile repo (C:\Users\Ahmad)
+# STRATEGY: deny everything, then whitelist explicitly.
+#
+# This repo IS the Windows user profile. It contains SSH keys,
+# cloud credentials, browser cookies, API tokens and the
+# registry hive. A blanket `git add -A` here is a credential
+# leak to https://github.com/Qutaifan/Ahmad.git
+#
+# Deny-by-default is deliberate: new tools drop new secret
+# folders into the profile constantly (.aws/, .codex/, .ssh/...).
+# An allowlist fails CLOSED when that happens; a blocklist
+# fails OPEN and leaks.
+#
+# To track something new:  git add -f <path>   then add a
+# matching !whitelist rule below so it stays visible.
+# ============================================================
+
+# --- 1. Deny everything ------------------------------------
+*
+
+# --- 2. Hard denies: never un-ignore these, even with -f ----
+# (kept explicit so an over-broad !rule below can't expose them)
+
+# Registry hive - binary, locked, corrupts on commit
+NTUSER.DAT
+NTUSER.DAT*
+ntuser.dat*
+ntuser.ini
+
+# Credentials / secrets / sessions
+.ssh/
+.aws/
+.azure/
+.gnupg/
+.docker/
+.kube/
+.netrc
+.npmrc
+.yarnrc
+.pypirc
+.git-credentials
+.claude.json
+.claude.json.*
+cookies.txt
+*cookie*.txt
+arabic_chat_cookie_str.txt
+*.pem
+*.key
+*.ppk
+*.pfx
+*.p12
+*.keystore
+.env
+.env.*
+*.env
+auth.json
+credentials.json
+token.json
+*token*.json
+*secret*
+*credential*
+
+# Agent / tool state dirs that cache tokens
+.hermes/
+.claude/
+.codex/
+.gemini/
+.copilot/
+.cursor/
+.config/
+.local/
+.cache/
+.anaconda/
+.conda/
+.android/
+.activepieces/
+.actual/
+.hindsight/
+.openclaw/
+.cagent/
+.clodds/
+.cmdop/
+.scout/
+.sigstore/
+.redhat/
+.sonarlint/
+.dbus-keyrings/
+.vivaldi_reporting_data
+firefox_profile_copy/
+n8n_data/
+
+# Windows profile machinery / symlinked junctions
+AppData/
+Cookies/
+Local Settings/
+NetHood/
+PrintHood/
+Recent/
+SendTo/
+Templates/
+My Documents/
+Application Data/
+Start Menu/
+Contacts/
+CrossDevice/
+Favorites/
+Links/
+Searches/
+Saved Games/
+Music/
+Pictures/
+Videos/
+Documents/
+Downloads/
+Desktop/
+OneDrive/
+OneDrive - Qutaifan/
+nul
+desktop.ini
+Thumbs.db
+NTUSER*
+
+# Toolchains / package caches / vendored trees
+miniconda3/
+go/
+vcpkg/
+pipx/
+.cargo/
+.rustup/
+.dotnet/
+.nuget/
+.m2/
+.chocolatey/
+.ollama/
+.EasyOCR/
+.paddlex/
+.matplotlib/
+.ipython/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Binaries / archives / build spew
+*.exe
+*.zip
+*.tar.gz
+*.msi
+*.dll
+vc_redist.x64.exe
+tor-portable.zip
+notebooklm-*.zip
+*-backup.tar.gz
+build-out.txt
+install-out.txt
+npm-out.txt
+dogfood-output/
+usb_driver/
+source/
+
+# Shell-glob accidents (literal junk filenames in this profile)
+!n!
+-1)
+t)
+{const
+d.children.length
+
+# --- 3. Whitelist: agent continuity files ------------------
+!.gitignore
+!AGENTS.md
+!CLAUDE.md
+!SOUL.md
+!IDENTITY.md
+!USER.md
+!MEMORY.md
+!HEARTBEAT.md
+!TOOLS.md
+!BOOTSTRAP.md
+!PROJECT_SUMMARY.md
+!VERIFICATION_README.md
+
+# Daily memory notes (directory + contents)
+!memory/
+!memory/**
+
+# --- 4. Whitelist: standalone scripts ----------------------
+# Add individually, not by glob, so a new secret-bearing
+# script does not get swept in silently.
+!*.py
+!*.ps1
+!*.sh
+
+# ...but re-deny scripts that read secrets
+# (these MUST come after !*.py / !*.ps1 / !*.sh — last rule wins)
+C*UsersAhmad*
+*hermes-verify-report.py
+read_cookies.py
+extract_cookies.py
+connect_firefox.py
+find_profile.py
+fetch_my_chat.py
+fetch_messages.py
+auth_*.ps1
+*_shares.ps1
+*_shares.sh
+smb_*.ps1
+smb_*.txt
+scan_*.ps1
+scan_*.txt
+sweep*.ps1
+probe_*.sh
+portscan.sh
+enum_*.ps1
+drill_users.ps1
+list_users.ps1
+guest_test.ps1
+resolve_*.ps1
+net_new.ps1
+big_probe.ps1
+share_probe*.ps1
+nmap_shares.sh
+ftp_check.sh
+web_check.sh
+parse_shares.sh
+find_setup.ps1
+fix_discord.ps1
+search_content.ps1
+cen_shares.ps1
+cim_shares.ps1
+wmi_shares.ps1
+
+# --- 5. Deny scratch data / darknet recon artifacts --------
+darknet_*.txt
+onion_*.txt
+onions_*.csv
+onions_raw/
+onion_link_crawler*.py
+verify_onion_links.py
+categorize_onions.py
+*_links.py
+*_link_generator.py
+final_*links*.py
+referral-*.txt
+referral-*.csv
+*.json
+!skills-lock.json
+pm_full.diff
+scan_discovery.txt
+mission-control-dashboard.html
+memory.orig-*/
+
+# --- 6. Project subfolders: own repos, track separately ----
+xbox-price-scraper/
+bonus_tracker/
+cloddsbot/
+referralhub/
+usdt5-invest/
+qutaifan-content/
+notebooklm-mcp/
+notebooklm-src/
+notebooklm-build/
+agent-test/
+Agent/
+.github/
