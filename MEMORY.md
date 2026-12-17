@@ -231,3 +231,30 @@ All mutations follow same pattern: **Navigate → Search/Select → Form Fill �
 ---
 
 *Last updated: 2026-07-14 — Full menu walkthrough complete, all read paths verified live, mutation surface mapped*
+
+---
+
+## Freqtrade — Crypto Trading Bot Research
+
+**Project (2026-10-22):** live checkout `C:\Users\Ahmad\Desktop\freqtrade-stable` — freqtrade **2026.9** source + populated `user_data`, no git. Older copy `Desktop\freqtrade-2026.9`; the zip in `Downloads\freqtrade-stable` was extracted to the Desktop, leaving that folder empty.
+
+**Environment:** Python 3.14.7. A stale freqtrade **2026.6** sits in user site-packages, so always run `python -m freqtrade` **from the project root**. No venv; dev deps missing; plotly/catboost/datasieve absent.
+
+**State:** backtest-only, both configs dry-run (spot 4h, futures 5m), 9 USDT pairs, data 2021-01 → 2026-10. Best out-of-sample so far: `ReinforcedAverageHyper` +25% (2025–26). `EmaTrendSpot` −29.5%; the article port `QuantFuturesFixed` −51…−99%; `EmaTrendRegime` hyperopt +1,948% in-sample (suspected overfit). No live bot, no open trades.
+
+**References:**
+- `Desktop\freqtrade-stable\FREQTRADE_TOOLBOX.md` — 34 CLI commands, 19 pairlists, 4 protections, 13 hyperopt losses, 15 FreqAI models, strategy analyzer, RPC, data types, env status (mirrored at `memory\freqtrade-toolbox.md`).
+- `memory\freqtrade-project.md` — full project knowledge base (strategies, results, timeline, rules).
+- `memory\2026-10-22.md` — session log.
+
+**Open threads:** `lookahead-analysis` / `recursive-analysis` never run; hyperopt params not validated out-of-sample; re-run headline numbers with `--cache none` and `--timeframe-detail 5m`; decide whether to abandon the futures article strategy.
+
+**Traps:** parameter JSON in `user_data/strategies/<Name>.json` auto-loads into the next backtest (`.bak` files are deliberate); `--cache=day` can silently serve stale results; `--export none` discards evidence.
+
+---
+
+## SamaJordan — Contacts & Mail
+
+- **Hisham Jibren** (`Hisham.Jibren@samajordan.jo`) — Inventory Control Manager, Material Control (Centro, Amman) | Ext: `214` | Mobile: `0775059944`
+- **Hisham Workstation & A2A Bridge:** `HQ-MAR11.samajordan.local` (`10.1.30.140:8742`, always on office LAN, reachable on `Ethernet 2`) — designated shared SMB data hub (`\\10.1.30.140\SamaJordan_Inventory` for `data\`, `stocktake_*\`, `reports\`, `archive\`); `samajordan-a2a-bridge` built, tested (`8/8`), deployed on Ahmad PC (`10.1.30.238:8742`), and bundled in `Hisham_Antigravity_FullStack.zip` (pending installer re-run, firewall + shared-secret pairing, SMB share setup, and `Start_A2A_Node.bat` launch — see `memory\2026-12-14.md`).
+- **Webmail (OWA):** `https://mail.samajordan.jo/owa/#path=/mail` (`Ahmad.Qutifan@samajordan.jo`)

@@ -26,6 +26,10 @@ Agent continuity files: `IDENTITY.md` (who you are), `USER.md` (who Ahmad is), `
 
 If `BOOTSTRAP.md` exists, that's your birth certificate. Follow it, figure out who you are, then delete it. You won't need it again.
 
+## Task gate
+
+Before starting a task, check local skills and plugins. If one matches, load it and follow it. If none matches, search the web and `hermes skills search` for a skill or plugin; if one matches, load or install it and follow it. If none is found, read the documentation before acting: `OneDrive/Obsidian Notes`, this folder's docs, then the tool's official docs. Do not start from memory of a procedure when a skill, plugin, or doc exists.
+
 ## Session Startup
 
 Use runtime-provided startup context first.
