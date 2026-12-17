@@ -1,10 +1,8 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## What this repository is
 
-This is Ahmad's Windows user profile directory (`C:\Users\Ahmad`), initialized as a git repo — it is **not** a buildable software project. There is no package manager manifest, build system, lint config, or test suite, and the `master` branch has no commits yet (everything is currently untracked). Don't assume standard project conventions (`npm run build`, `pytest`, etc.) apply here; there is nothing to build, lint, or test at the repo root.
+This is Ahmad's Windows user profile directory (`C:\Users\Ahmad`), initialized as a git repo — it is **not** a buildable software project. There is no package manager manifest, build system, lint config, or test suite. Don't assume standard project conventions (`npm run build`, `pytest`, etc.) apply here; there is nothing to build, lint, or test at the repo root.
 
 The directory is a mix of:
 
